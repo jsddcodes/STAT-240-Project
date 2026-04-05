@@ -1,0 +1,299 @@
+---
+title: "Final Project"
+author: "Jigme Dorji"
+date: "2026-04-05"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+## R Markdown
+
+This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
+
+When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
+
+
+Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+
+```{r}
+#install.packages("tidyverse")
+```
+
+World Happiness Project
+
+#World happiness report-Which factors most influence happiness, and is GDP the strongest predictor compared to social factors?
+
+Reading the three datasets:
+
+```{r}
+library(tidyverse)
+d17 <- read_csv("2017.csv")
+d18 <- read_csv("2018.csv")
+d19 <- read_csv("2019.csv")
+```
+
+Check column names:
+
+```{r}
+names(d17)
+names(d18)
+names(d19)
+```
+
+Cleaning 2017 datasets:
+```{r}
+d17_clean <- d17 %>%
+  select(
+    Country,
+    Happiness.Score,
+    Economy..GDP.per.Capita.,
+    Family,
+    Health..Life.Expectancy.,
+    Freedom,
+    Generosity,
+    Trust..Government.Corruption.
+  ) %>%
+  rename(
+    country = Country,
+    score = Happiness.Score,
+    gdp = Economy..GDP.per.Capita.,
+    social_support = Family,
+    life_expectancy = Health..Life.Expectancy.,
+    freedom = Freedom,
+    generosity = Generosity,
+    corruption = Trust..Government.Corruption.
+  ) %>%
+  mutate(year = 2017)
+```
+
+Cleaning 2018 datasets:
+```{r}
+d18_clean <- d18 %>%
+  select(
+    `Country or region`,
+    Score,
+    `GDP per capita`,
+    `Social support`,
+    `Healthy life expectancy`,
+    `Freedom to make life choices`,
+    Generosity,
+    `Perceptions of corruption`
+  ) %>%
+  rename(
+    country = `Country or region`,
+    score = Score,
+    gdp = `GDP per capita`,
+    social_support = `Social support`,
+    life_expectancy = `Healthy life expectancy`,
+    freedom = `Freedom to make life choices`,
+    generosity = Generosity,
+    corruption = `Perceptions of corruption`
+  ) %>%
+  mutate(year = 2018)
+```
+
+Cleaning 2019 datasets:
+```{r}
+d19_clean <- d19 %>%
+  select(
+    `Country or region`,
+    Score,
+    `GDP per capita`,
+    `Social support`,
+    `Healthy life expectancy`,
+    `Freedom to make life choices`,
+    Generosity,
+    `Perceptions of corruption`
+  ) %>%
+  rename(
+    country = `Country or region`,
+    score = Score,
+    gdp = `GDP per capita`,
+    social_support = `Social support`,
+    life_expectancy = `Healthy life expectancy`,
+    freedom = `Freedom to make life choices`,
+    generosity = Generosity,
+    corruption = `Perceptions of corruption`
+  ) %>%
+  mutate(year = 2019)
+```
+
+```{r}
+d17_clean$corruption <- as.numeric(d17_clean$corruption)
+d18_clean$corruption <- as.numeric(d18_clean$corruption)
+d19_clean$corruption <- as.numeric(d19_clean$corruption)
+```
+
+combing all three years:
+
+```{r}
+happiness <- bind_rows(d17_clean, d18_clean, d19_clean)
+```
+
+removing missing values:
+
+```{r}
+happiness <- happiness %>%
+  drop_na()
+```
+
+Viewing first few rows:
+
+```{r}
+head(happiness)
+```
+
+# Research Question:
+# Which factors most influence happiness across countries,
+# and is GDP the strongest predictor compared to social support,
+# life expectancy, freedom, generosity, and corruption?
+
+Histogram of happiness score:
+
+```{r}
+ggplot(happiness, aes(x = score)) +
+  geom_histogram(bins = 20) +
+  labs(
+    title = "Distribution of Happiness Scores",
+    x = "Happiness Score",
+    y = "Count"
+  )
+```
+
+GDP vs happiness
+```{r}
+ggplot(happiness, aes(x = gdp, y = score)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = TRUE) +
+  labs(
+    title = "GDP per Capita vs Happiness Score",
+    x = "GDP per Capita",
+    y = "Happiness Score"
+  )
+```
+
+Social support vs happiness
+```{r}
+ggplot(happiness, aes(x = social_support, y = score)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = TRUE) +
+  labs(
+    title = "Social Support vs Happiness Score",
+    x = "Social Support",
+    y = "Happiness Score"
+  )
+```
+
+Life expectancy vs happiness
+
+```{r}
+ggplot(happiness, aes(x = life_expectancy, y = score)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = TRUE) +
+  labs(
+    title = "Healthy Life Expectancy vs Happiness Score",
+    x = "Healthy Life Expectancy",
+    y = "Happiness Score"
+  )
+```
+
+Freedom vs happiness
+
+```{r}
+ggplot(happiness, aes(x = freedom, y = score)) +
+  geom_point() +
+  geom_smooth(method = "lm", se = TRUE) +
+  labs(
+    title = "Freedom vs Happiness Score",
+    x = "Freedom to Make Life Choices",
+    y = "Happiness Score"
+  )
+```
+
+Boxplot by year
+```{r}
+ggplot(happiness, aes(x = factor(year), y = score)) +
+  geom_boxplot() +
+  labs(
+    title = "Happiness Scores by Year",
+    x = "Year",
+    y = "Happiness Score"
+  )
+```
+
+Average happiness by year
+
+```{r}
+happiness %>%
+  group_by(year) %>%
+  summarize(avg_score = mean(score)) %>%
+  ggplot(aes(x = year, y = avg_score)) +
+  geom_line() +
+  geom_point() +
+  labs(
+    title = "Average Happiness Score by Year",
+    x = "Year",
+    y = "Average Happiness Score"
+  )
+```
+
+
+Correlation table
+```{r}
+happiness %>%
+  select(score, gdp, social_support, life_expectancy, freedom, generosity, corruption) %>%
+  cor()
+```
+
+Top 10 happiest
+
+```{r}
+top10 <- happiness %>%
+  arrange(desc(score)) %>%
+  head(10)
+
+top10
+```
+
+Bottom 10 
+
+```{r}
+bottom10 <- happiness %>%
+  arrange(score) %>%
+  head(10)
+
+bottom10
+```
+
+Conclusion: The happiest countries tend to have higher GDP, stronger social support, and better life expectancy compared to the least happy countries.
+
+Compare Averages:
+
+```{r}
+happiness %>%
+  summarize(
+    avg_gdp = mean(gdp),
+    avg_social_support = mean(social_support),
+    avg_life_expectancy = mean(life_expectancy),
+    avg_freedom = mean(freedom)
+  )
+```
+
+Conclusion: On average, happier countries have higher GDP, social support, and life expectancy compared to less happy countries, suggesting these factors play an important role.
+
+Money isn't everything
+
+```{r}
+happiness %>%
+  arrange(desc(gdp)) %>%
+  select(country, score, gdp) %>%
+  head(10)
+```
+
+Conclusion: --> While GDP is important, some countries with high GDP do not rank among the happiest, suggesting that economic wealth alone does not determine happiness.
+--> In conclusion, happiness is influenced by both economic and social factors. While GDP per capita shows a strong relationship with happiness, variables such as social support and life expectancy also play a crucial role. This suggests that happiness is not determined by income alone but by a combination of economic and social well-being.
+
